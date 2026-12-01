@@ -176,6 +176,45 @@ tests:
     asserts:
       - failedTemplate: {}
 
+  - it: honours CronJob terminationGracePeriodSeconds when set
+    templates:
+      - templates/cronJob.yaml
+    set:
+      components.cron.type: cronjob
+      components.cron.schedule: "*/5 * * * *"
+      components.cron.command:
+        - bin/cron
+      components.cron.terminationGracePeriodSeconds: 45
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.terminationGracePeriodSeconds
+          value: 45
+
+  - it: pre-job defaults terminationGracePeriodSeconds to 120
+    templates:
+      - templates/job.yaml
+    set:
+      components.migrate.type: pre-job
+      components.migrate.command:
+        - bin/migrate
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 120
+
+  - it: honours pre-job terminationGracePeriodSeconds when set
+    templates:
+      - templates/job.yaml
+    set:
+      components.migrate.type: pre-job
+      components.migrate.command:
+        - bin/migrate
+      components.migrate.terminationGracePeriodSeconds: 30
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 30
+
   - it: does not render Job for non-pre-job component types
     templates:
       - templates/job.yaml

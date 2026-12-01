@@ -290,6 +290,28 @@ tests:
           path: spec.template.spec.terminationGracePeriodSeconds
           value: 120
 
+  - it: honours terminationGracePeriodSeconds when set
+    set:
+      components.api.terminationGracePeriodSeconds: 60
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 60
+
+  - it: honours a terminationGracePeriodSeconds of zero
+    set:
+      components.api.terminationGracePeriodSeconds: 0
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 0
+
+  - it: rejects a negative terminationGracePeriodSeconds
+    set:
+      components.api.terminationGracePeriodSeconds: -1
+    asserts:
+      - failedTemplate: {}
+
   - it: defaults enableServiceLinks to False
     asserts:
       - equal:

@@ -10,6 +10,7 @@ components:
   worker:
     type: http-internal
     replicas: 1
+    terminationGracePeriodSeconds: 60
     ports:
       - name: runner
         port: 3443

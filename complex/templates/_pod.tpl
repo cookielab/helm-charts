@@ -1,6 +1,6 @@
 {{- define "pod.spec" -}}
 restartPolicy: {{ default "Always" .restartPolicy }}
-terminationGracePeriodSeconds: {{ default 120 .terminationGracePeriodSeconds }}
+terminationGracePeriodSeconds: {{ if kindIs "invalid" .terminationGracePeriodSeconds }}120{{ else }}{{ .terminationGracePeriodSeconds }}{{ end }}
 {{- $podSecurityContext := deepCopy (.global.podSecurityContext | default dict) }}
 {{- range $key, $value := (.podSecurityContext | default dict) }}
 {{- $_ := set $podSecurityContext $key $value }}
