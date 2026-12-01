@@ -2,7 +2,7 @@
 
 # complex
 
-![Version: 1.15.0](https://img.shields.io/badge/Version-1.15.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 1.15.1](https://img.shields.io/badge/Version-1.15.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 For deploying applications, consumers and cronjobs
 
@@ -131,6 +131,19 @@ Use `components.<name>.annotations` for annotations on that component's Deployme
 Job or CronJob metadata. They merge over `global.metadata.annotations` at the
 workload root only. They do not propagate to Pod templates, inner CronJob Jobs,
 Services or other components. Global annotations keep their existing scope.
+
+Set `components.<name>.terminationGracePeriodSeconds` to change how long the pods
+of a component get to stop: the time between the termination signal and the kill
+signal, which includes a `preStop` hook. It applies to Deployments, consumers,
+CronJobs and pre-jobs and defaults to 120 seconds.
+
+```yaml
+components:
+  api:
+    type: http
+    terminationGracePeriodSeconds: 60
+    # Configure the image, ports and probes as usual.
+```
 
 For example, expose a non-root worker on Service port 443, let it read a group-owned
 Secret volume, and opt only this Deployment into Infisical credential reloads:

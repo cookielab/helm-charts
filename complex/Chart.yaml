@@ -2,7 +2,7 @@ apiVersion: v2
 name: complex
 description: For deploying applications with consumers and cronjobs
 type: application
-version: 1.15.0
+version: 1.15.1
 kubeVersion: ">= 1.25.0-0 < 2.0.0-0"
 home: https://github.com/cookielab/helm-charts/tree/main/complex
 sources:
@@ -22,8 +22,8 @@ annotations:
     - name: support
       url: https://github.com/cookielab/helm-charts/issues
   artifacthub.io/changes: |
-    - kind: added
-      description: Add activeDeadlineSeconds for pre-job components.
+    - kind: fixed
+      description: Render components.<name>.terminationGracePeriodSeconds on the pods of Deployments, CronJobs and pre-jobs. The value was accepted but ignored, and the pods always got 120 seconds.
 
 dependencies:
   - name: lib-gitlab
