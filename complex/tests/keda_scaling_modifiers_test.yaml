@@ -1,0 +1,101 @@
+suite: KEDA scaling modifiers and trigger names
+release:
+  name: test
+templates:
+  - templates/keda-scaledobject.yaml
+set:
+  global.container.image.repository: cookielab/deployer
+  global.container.image.tag: 1.0.0-rc2
+  global.keda.awsRegion: eu-west-1
+  components.consumer-foo.type: consumer
+  components.consumer-foo.command:
+    - bin/consume
+  components.consumer-foo.envs.values.SQS_QUEUE: https://sqs.eu-west-1.amazonaws.com/123/test
+  components.consumer-foo.keda.triggers:
+    - type: aws-sqs-queue
+      queueURLFromEnv: SQS_QUEUE
+      queueLength: 1
+tests:
+  - it: renders neither advanced nor a trigger name by default
+    asserts:
+      - notExists:
+          path: spec.advanced
+      - notExists:
+          path: spec.triggers[0].name
+
+  - it: renders scalingModifiers over a named trigger
+    set:
+      components.consumer-foo.keda.scalingModifiers:
+        formula: queue + 2
+        target: "1"
+      components.consumer-foo.keda.triggers:
+        - type: aws-sqs-queue
+          name: queue
+          queueURLFromEnv: SQS_QUEUE
+          queueLength: 1
+    asserts:
+      - equal:
+          path: spec.advanced
+          value:
+            scalingModifiers:
+              formula: queue + 2
+              target: "1"
+      - equal:
+          path: spec.triggers[0].name
+          value: queue
+
+  - it: renders the name of every trigger type
+    set:
+      components.consumer-foo.keda.triggers:
+        - type: aws-sqs-queue
+          name: sqs
+          queueURLFromEnv: SQS_QUEUE
+          queueLength: 1
+          identityOwner: pod
+        - type: kafka
+          name: kafka
+          bootstrapServers: kafka:9092
+          consumerGroup: consumers
+          lagThreshold: 5
+        - type: cron
+          name: cron
+          timezone: UTC
+          start: "0 6 * * *"
+          end: "0 18 * * *"
+          desiredReplicas: 2
+        - type: prometheus
+          name: prometheus
+          serverAddress: http://prometheus:9090
+          query: up
+          threshold: 1
+        - type: postgresql
+          name: postgresql
+          connectionFromEnv: PG
+          query: SELECT 1
+          targetQueryValue: 1
+    asserts:
+      - equal:
+          path: spec.triggers[0].name
+          value: sqs
+      - equal:
+          path: spec.triggers[0].authenticationRef.name
+          value: test-consumer-foo-auth-0
+      - equal:
+          path: spec.triggers[1].name
+          value: kafka
+      - equal:
+          path: spec.triggers[2].name
+          value: cron
+      - equal:
+          path: spec.triggers[3].name
+          value: prometheus
+      - equal:
+          path: spec.triggers[4].name
+          value: postgresql
+
+  - it: fails on scalingModifiers without a target
+    set:
+      components.consumer-foo.keda.scalingModifiers.formula: queue + 2
+    asserts:
+      - failedTemplate:
+          errorPattern: "target"
