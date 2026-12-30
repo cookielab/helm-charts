@@ -1,5 +1,5 @@
 {{- range $componentName, $component := .Values.components }}
-{{- if and (eq $component.type "consumer") (hasKey $component "keda") }}
+{{- if and (has $component.type (list "http" "http-internal" "consumer")) (hasKey $component "keda") }}
 {{- $keda := $component.keda }}
 {{- $name := include "component.name" (dict "name" $componentName "Release" $.Release) }}
 {{- $scaledObjectName := $keda.scaledObjectName | default (printf "%s-scaler" $name) }}
