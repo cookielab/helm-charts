@@ -94,3 +94,22 @@ components:
           passwordFromEnv: POSTGRES_PASSWORD
           query: "SELECT count(*) FROM jobs WHERE done = false"
           targetQueryValue: 5
+
+  consumer-spare:
+    type: consumer
+    command:
+      - bin/consume
+    envs:
+      values:
+        SQS_QUEUE: https://sqs.eu-west-1.amazonaws.com/123456789012/test-queue
+    keda:
+      minReplicaCount: 2
+      maxReplicaCount: 20
+      scalingModifiers:
+        formula: "queue + 2"
+        target: "1"
+      triggers:
+        - type: aws-sqs-queue
+          name: queue
+          queueURLFromEnv: SQS_QUEUE
+          queueLength: 1

@@ -43,6 +43,28 @@ Background workers that process messages from queues.
 
 **Creates**: Deployment, optionally KEDA ScaledObject for auto-scaling
 
+Set `keda.scalingModifiers` (KEDA 2.12 or newer) to scale by a formula, which refers
+to triggers by their `name`. For example, run one pod for each message and keep two
+spare pods:
+
+```yaml
+components:
+  worker:
+    type: consumer
+    keda:
+      minReplicaCount: 2
+      maxReplicaCount: 20
+      scalingModifiers:
+        formula: "queue + 2"
+        target: "1"
+      triggers:
+        - type: aws-sqs-queue
+          name: queue
+          queueURLFromEnv: SQS_QUEUE
+          queueLength: 1
+    # Configure the image, command and envs as usual.
+```
+
 ### 4. CronJob Components (`type: cronjob`)
 Scheduled tasks that run periodically.
 
