@@ -31,12 +31,12 @@ The chart supports multiple component types for different workload patterns:
 ### 1. HTTP Components (`type: http`)
 Web services and APIs with HTTP endpoints.
 
-**Creates**: Deployment, Service, optionally Ingress, HPA, Target Groups
+**Creates**: Deployment, Service, optionally Ingress, HPA or KEDA ScaledObject, Target Groups
 
 ### 2. HTTP Internal Components (`type: http-internal`)
 Internal web services and APIs that are not exposed externally.
 
-**Creates**: Deployment, Service, optionally HPA (does not create Ingress or Target Groups)
+**Creates**: Deployment, Service, optionally HPA or KEDA ScaledObject (does not create Ingress or Target Groups)
 
 ### 3. Consumer Components (`type: consumer`)
 Background workers that process messages from queues.

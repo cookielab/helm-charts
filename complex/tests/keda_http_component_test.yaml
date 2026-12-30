@@ -1,0 +1,39 @@
+suite: KEDA on HTTP components
+release:
+  name: test
+set:
+  global.container.image.repository: cookielab/deployer
+  global.container.image.tag: 1.0.0-rc2
+tests:
+  - it: scales an http component and leaves its replicas to KEDA
+    templates:
+      - templates/keda-scaledobject.yaml
+      - templates/deployment.yaml
+    set:
+      components.server.type: http-internal
+      components.server.ports:
+        - port: 80
+      components.server.probes.readinessProbe.tcpSocket.port: 80
+      components.server.keda.minReplicaCount: 3
+      components.server.keda.maxReplicaCount: 10
+      components.server.keda.triggers:
+        - type: prometheus
+          serverAddress: http://prometheus:9090
+          query: sum(busy_workers)
+          threshold: 2
+    asserts:
+      - template: templates/keda-scaledobject.yaml
+        equal:
+          path: spec.scaleTargetRef.name
+          value: test-server
+      - template: templates/keda-scaledobject.yaml
+        equal:
+          path: spec.minReplicaCount
+          value: 3
+      - template: templates/keda-scaledobject.yaml
+        equal:
+          path: spec.triggers[0].metadata.threshold
+          value: "2"
+      - template: templates/deployment.yaml
+        notExists:
+          path: spec.replicas
