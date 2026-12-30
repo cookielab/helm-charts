@@ -84,7 +84,7 @@ spec:
     - type: prometheus
       metadata:
         serverAddress: {{ $trigger.serverAddress | quote }}
-        threshold: {{ $trigger.threshold }}
+        threshold: {{ $trigger.threshold | quote }}
         {{- if $trigger.metricName }}
         metricName: {{ $trigger.metricName | quote }}
         {{- end }}
@@ -92,7 +92,7 @@ spec:
         query: {{ $trigger.query | quote }}
         {{- end }}
         {{- if $trigger.activationThreshold }}
-        activationThreshold: {{ $trigger.activationThreshold }}
+        activationThreshold: {{ $trigger.activationThreshold | quote }}
         {{- end }}
         {{- if $trigger.ignoreNullValues }}
         ignoreNullValues: {{ $trigger.ignoreNullValues | quote }}
